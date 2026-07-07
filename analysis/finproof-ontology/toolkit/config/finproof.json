@@ -1,0 +1,78 @@
+{
+  "repoRoot": "/tmp/claude-0/-home-user-KDA-friend/437c29ca-8110-53fb-8027-a7a054a4d05e/scratchpad/FinProof",
+  "baseDir": "data/social-context/global-merged",
+  "collections": {
+    "events": {
+      "path": "combined/sensitive-events.json",
+      "aliasFields": ["nameKo", "nameEn", "nameLocal", "aliases"],
+      "refs": { "associatedTermIds": "terms", "associatedSymbolIds": "symbols" }
+    },
+    "terms": {
+      "path": "combined/sensitive-event-terms.json",
+      "aliasFields": ["labelKo", "labelEn", "labelLocal", "aliases"],
+      "refs": { "associatedEventIds": "events" }
+    },
+    "symbols": {
+      "path": "combined/sensitive-symbols-visual.json",
+      "aliasFields": ["labelKo", "labelEn", "labelLocal", "aliases"],
+      "refs": { "associatedEventIds": "events" }
+    },
+    "fin": {
+      "path": "combined/financial-promo-terms.json",
+      "aliasFields": ["labelKo", "labelEn", "aliases"]
+    },
+    "intents": {
+      "path": "combined/campaign-intents.json",
+      "aliasFields": ["labelKo", "aliases", "keywords"]
+    },
+    "countries": {
+      "path": "combined/countries.json",
+      "idField": "countryId",
+      "aliasFields": ["nameKo", "nameEn", "nameLocal"]
+    },
+    "slang": {
+      "path": "by-country/south-korea/derogatory-social-slang.json",
+      "aliasFields": ["surfaceForms"]
+    }
+  },
+  "edges": {
+    "path": "combined/social-kg-edges.json",
+    "fromField": "from",
+    "toField": "to",
+    "relationField": "relation",
+    "virtualPrefixes": ["date-", "stakeholder-", "region-", "target-", "term-"],
+    "suspectVirtualPrefixes": ["term-"]
+  },
+  "rules": {
+    "path": "combined/social-risk-rules.json",
+    "idField": "id",
+    "conditionsField": "conditions",
+    "conditionTypeRefs": {
+      "containsSensitiveTermTypeAny": "terms.termType",
+      "containsTermTypeAny": "terms.termType",
+      "containsTermTypeAnyOf": "terms.termType",
+      "containsVisualOrTextTermType": ["terms.termType", "symbols.symbolType"],
+      "containsSymbolTypeAny": "symbols.symbolType",
+      "eventTypeAny": "events.eventType",
+      "eventTypeAnyOf": "events.eventType",
+      "containsCampaignIntentAnyOf": "intents.id",
+      "campaignIntentAnyOf": "intents.id",
+      "containsDerogatorySlangCategory": "slang.category",
+      "containsDerogatorySlangCategoryAnyOf": "slang.category"
+    }
+  },
+  "engine": {
+    "path": "src/server/analysis/social-context-kg-engine.ts",
+    "conditionKeyPattern": "\"(\\w+)\" in conditions"
+  },
+  "schemaDecl": {
+    "path": "combined/kg-schema.json",
+    "relationTypesField": "relationTypes"
+  },
+  "matcher": { "minAliasLength": 2, "shortAsciiMax": 4 },
+  "goldenSet": {
+    "path": "combined/social-context-test-cases.json",
+    "expectedRuleIdsField": "expectedMatchedRuleIds",
+    "harnessGlob": "src/**/golden*"
+  }
+}
